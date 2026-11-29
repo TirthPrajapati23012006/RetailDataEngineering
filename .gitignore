@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+airflow/logs/
+
+# Data files
+data/raw/
+data/processed/
+data/rejected/
+
+# IDE
+.vscode/
+# Old Airflow local setup
+airflow/
