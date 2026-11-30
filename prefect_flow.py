@@ -4,6 +4,7 @@ from pathlib import Path
 import os
 from prefect.blocks.system import Secret
 from prefect import flow, task
+from prefect.runner.storage import GitRepository
 
 PROJECT_DIR = Path(__file__).parent
 
@@ -40,9 +41,30 @@ def retail_etl_flow():
         run_pipeline_step(step_name, script_path)
         
 if __name__ == "__main__":
-    flow = retail_etl_flow.from_source(
-        source="https://github.com/TirthPrajapati23012006/RetailDataEngineering.git",
+
+    source = GitRepository(
+        url="https://github.com/TirthPrajapati23012006/RetailDataEngineering.git",
+        branch="project"
+    )
+
+    deployment_flow = flow.from_source(
+        source=source,
         entrypoint="prefect_flow.py:retail_etl_flow"
+    )
+
+    deployment_flow.deploy(
+        name="retail-etl-deployment",
+        work_pool_name="retail-serverless",
+        cron="0 9 * * *",
+        job_variables={
+            "pip_packages": [
+                "pandas==3.1.1",
+                "requests==2.34.2",
+                "SQLAlchemy==2.1.9",
+                "psycopg[binary]==3.3.9",
+                "python-dotenv==1.2.4"
+            ]
+        }
     )
 
     flow.deploy(
