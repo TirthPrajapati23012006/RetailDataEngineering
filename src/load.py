@@ -1,10 +1,8 @@
-
+from sqlalchemy import text
 import os
 import logging
 
 import pandas as pd
-
-from sqlalchemy import text
 from database import engine
 
 
