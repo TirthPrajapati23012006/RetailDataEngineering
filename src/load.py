@@ -1,9 +1,13 @@
+
 from sqlalchemy import text
 import os
 import logging
-
 import pandas as pd
-from database import engine
+
+try:
+    from .database import engine
+except ImportError:
+    from database import engine
 
 
 BASE_DIR = os.path.dirname(
@@ -20,16 +24,28 @@ logging.basicConfig(
 )
 
 
-def load_products():
+def load_products(df=None, db_engine=None):
 
-    csv_path = os.path.join(
-        PROCESSED_DIR, "products_cleaned.csv"
-    )
+    # Use the supplied engine or the project's database engine
+    if db_engine is None:
+        db_engine = engine
 
-    # Read cleaned CSV
-    df = pd.read_csv(csv_path)
+    # Read CSV when no DataFrame is supplied
+    if df is None:
+        csv_path = os.path.join(
+            PROCESSED_DIR,
+            "products_cleaned.csv"
+        )
+        df = pd.read_csv(csv_path)
+    else:
+        df = df.copy()
 
-    # Rename columns to match PostgreSQL table
+    # Return when there is no data
+    if df.empty:
+        logging.info("No records to load")
+        return 0
+
+    # Rename columns to match PostgreSQL
     df = df.rename(
         columns={
             "id": "product_id",
@@ -37,10 +53,8 @@ def load_products():
         }
     )
 
-    # Convert NaN values to None
-    df = df.where(pd.notna(df), None)
-
-    records = df[
+    # Select required columns
+    df = df[
         [
             "product_id",
             "product_name",
@@ -49,13 +63,13 @@ def load_products():
             "stock",
             "brand"
         ]
-    ].to_dict(orient="records")
+    ]
 
-    if not records:
-        logging.info("No records to load")
-        return
+    # Convert missing values to None
+    df = df.astype(object).where(pd.notna(df), None)
 
-    # Insert or update records
+    records = df.to_dict(orient="records")
+
     sql = text("""
         INSERT INTO products
         (
@@ -86,12 +100,13 @@ def load_products():
     """)
 
     # Execute inside a transaction
-    with engine.begin() as connection:
+    with db_engine.begin() as connection:
         connection.execute(sql, records)
 
     logging.info(f"Loaded {len(records)} products")
-
     print(f"Successfully loaded {len(records)} products")
+
+    return len(records)
 
 
 if __name__ == "__main__":

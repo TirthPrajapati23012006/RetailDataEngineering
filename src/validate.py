@@ -1,6 +1,9 @@
 
 import pandas as pd
-from src.logger import get_logger
+try:
+    from .logger import get_logger
+except ImportError:
+    from logger import get_logger
 
 logger = get_logger(__name__)
 
