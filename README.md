@@ -6,11 +6,13 @@ A Python-based Retail Data Engineering project that extracts product data from a
 
 This project demonstrates an end-to-end ETL (Extract, Transform, Load) pipeline using real-world data engineering tools and practices.
 
-### Architecture
 
-API → Extract → JSON → CSV → Transform & Validate → PostgreSQL (Neon)
+## Architecture
 
-Prefect Cloud orchestrates the pipeline, Docker supports containerization, and GitHub Actions runs automated tests.
+The following diagram illustrates the end-to-end Retail Data Engineering pipeline.
+
+![Retail Data Engineering Architecture](docs/architecture.md)
+
 
 ## Technology Stack
 
